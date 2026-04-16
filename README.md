@@ -1,5 +1,5 @@
 <<<<<<< HEAD
-# GearItUp — AutoSpace ⚙️
+# RedPiston — AutoSpace ⚙️
 
 > **The OS for India's Auto Parts Industry.**  
 > A hyper-modern B2B2C SaaS platform bridging the gap between traditional auto part retailers (ERP/POS) and the digital consumer market (Marketplace).
