@@ -5,13 +5,13 @@
   "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon src/index.js",
-    "start": "node src/index.js",
-    "build": "prisma generate",
-    "db:push": "prisma db push",
-    "db:migrate": "prisma migrate dev",
-    "db:seed": "node prisma/seed.js",
-    "db:studio": "prisma studio"
+    "dev": "..\\.tools\\node-v20.20.2-win-x64\\node.exe .\\node_modules\\nodemon\\bin\\nodemon.js src/index.js",
+    "start": "..\\.tools\\node-v20.20.2-win-x64\\node.exe src/index.js",
+    "build": "..\\.tools\\node-v20.20.2-win-x64\\node.exe .\\node_modules\\prisma\\build\\index.js generate",
+    "db:push": "..\\.tools\\node-v20.20.2-win-x64\\node.exe .\\node_modules\\prisma\\build\\index.js db push",
+    "db:migrate": "..\\.tools\\node-v20.20.2-win-x64\\node.exe .\\node_modules\\prisma\\build\\index.js migrate dev",
+    "db:seed": "..\\.tools\\node-v20.20.2-win-x64\\node.exe prisma/seed.js",
+    "db:studio": "..\\.tools\\node-v20.20.2-win-x64\\node.exe .\\node_modules\\prisma\\build\\index.js studio"
   },
   "dependencies": {
     "@prisma/client": "^5.10.0",

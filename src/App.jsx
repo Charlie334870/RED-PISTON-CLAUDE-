@@ -429,12 +429,12 @@ function AppContent() {
   });
 
   // ── Store (always called — hooks rule) ──
-  const {
-    products, movements, orders, shops, parties, vehicles, jobCards,
-    saveProducts, saveMovements, saveOrders, saveShops, saveParties, saveVehicles, saveJobCards,
-    auditLog, receipts, saveReceipts,
-    loaded, activeShopId, setActiveShopId, persistShopId, logAudit, resetAll, clearStore,
-  } = useStore();
+    const {
+      products, movements, orders, shops, parties, vehicles, jobCards,
+      saveProducts, saveMovements, saveOrders, saveShops, saveParties, saveVehicles, saveJobCards,
+      auditLog, receipts, saveReceipts,
+      loaded, activeShopId, setActiveShopId, persistShopId, logAudit, resetAll, clearStore, syncFromAPI,
+    } = useStore();
 
   // ── UI state ──
   const [pModal, setPModal]       = useState({ open: false, product: null });
@@ -479,18 +479,23 @@ function AppContent() {
   }, [navigate]);
 
   // ── Auth handlers ──
-  const handleLogin = useCallback((user) => {
-    setCurrentUser(user);
-    // Propagate the real shopId from the DB so all API calls and store filters
-    // use the correct UUID (not the hardcoded "s1" seed default).
-    if (user?.shopId) {
+    const handleLogin = useCallback((user) => {
+      setCurrentUser(user);
+      // Propagate the real shopId from the DB so all API calls and store filters
+      // use the correct UUID (not the hardcoded "s1" seed default).
+      if (user?.shopId) {
       setActiveShopId(user.shopId);
       try { localStorage.setItem("vl_shopId", user.shopId); } catch {}
       try { localStorage.setItem("as_user", JSON.stringify(user)); } catch {}
     }
-    const dest = getDefaultRoute(user?.role);
-    navigate(dest, { replace: true });
-  }, [navigate, setActiveShopId]);
+      const dest = getDefaultRoute(user?.role);
+      navigate(dest, { replace: true });
+    }, [navigate, setActiveShopId]);
+
+    useEffect(() => {
+      if (!currentUser) return;
+      syncFromAPI().catch(err => console.warn('[App] Post-login sync failed:', err));
+    }, [currentUser, syncFromAPI]);
 
   const handleLogout = useCallback(() => {
     // Revoke the refresh token in the backend (fire-and-forget)

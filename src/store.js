@@ -41,15 +41,12 @@ export function useStoreProvider() {
 
     const syncFromAPI = async () => {
         try {
-            const { getAccessToken } = await import('./api/client.js');
-            if (!getAccessToken()) return; // Not logged in, skip
-
             const [apiProducts, apiParties] = await Promise.all([
                 fetchInventory(),
                 fetchParties(),
             ]);
 
-            if (apiProducts && apiProducts.length > 0) {
+            if (Array.isArray(apiProducts)) {
                 // Extract the real shopId from API products and persist it.
                 // This fixes the fundamental disconnect where activeShopId was "s1"
                 // but DB products had real UUIDs — causing the Inventory filter to
@@ -64,7 +61,7 @@ export function useStoreProvider() {
                 console.log(`[Store] Synced ${apiProducts.length} products from API (shopId: ${realShopId})`);
             }
 
-            if (apiParties && apiParties.length > 0) {
+            if (Array.isArray(apiParties)) {
                 setParties(apiParties);
                 try { localStorage.setItem("vl_parties", JSON.stringify(apiParties)); } catch {}
                 console.log(`[Store] Synced ${apiParties.length} parties from API`);
@@ -200,7 +197,7 @@ export function useStoreProvider() {
         appMode, saveAppMode,
         activeShopId, setActiveShopId, persistShopId,
         marketplacePage, setMarketplacePage,
-        logAudit, resetAll, clearStore, loaded, apiSynced
+        logAudit, resetAll, clearStore, loaded, apiSynced, syncFromAPI
     };
 }
 
