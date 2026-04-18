@@ -39,8 +39,21 @@ const css = `
   .auth-btn-primary:hover:not(:disabled) { background: #FBBF24; transform: translateY(-1px); }
   .auth-btn-google:hover { background: #1e2d47 !important; border-color: ${T.borderHi} !important; }
   .auth-role-card:hover { border-color: ${T.amber} !important; background: ${T.amberSoft} !important; }
-  .auth-role-card.selected { border-color: ${T.amber}; background: ${T.amberSoft}; }
-  .otp-box:focus { border-color: ${T.amber} !important; box-shadow: 0 0 0 3px ${T.amberGlow}; }
+  .auth-role-card.selected {
+    border-color: ${T.amber} !important;
+    background: ${T.amberSoft} !important;
+    box-shadow: 0 0 0 3px ${T.amberGlow}, 0 8px 24px rgba(0,0,0,0.22) !important;
+  }
+  .otp-box:focus { border-color: ${T.amber} !important; box-shadow: 0 0 0 2px ${T.amberGlow}; }
+  @media (max-width: 960px) {
+    .auth-split-page { flex-direction: column !important; }
+    .auth-split-left {
+      width: 100% !important; min-width: 0 !important; max-width: none !important;
+      border-right: none !important; border-bottom: 1px solid ${T.border};
+      padding: 28px 24px !important;
+    }
+    .auth-split-right { padding: 28px 20px !important; }
+  }
 `;
 
 const S = {
@@ -53,10 +66,14 @@ const S = {
   },
   logo: { display: "flex", alignItems: "center", gap: 12, marginBottom: 44 },
   logoMark: {
-    width: 44, height: 44, borderRadius: 12, background: T.amber,
+    width: 48, height: 48, borderRadius: 12,
+    background: "linear-gradient(145deg, #DC2626, #7F1D1D)",
     display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22,
+    color: "#fff", fontWeight: 900, flexShrink: 0,
+    boxShadow: "0 4px 16px rgba(220,38,38,0.35)",
   },
-  logoText: { fontSize: 22, fontWeight: 800, color: T.t1, letterSpacing: "-0.5px" },
+  logoText: { fontSize: 22, fontWeight: 900, color: T.t1, letterSpacing: "0.06em" },
+  logoSub: { fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", color: "#F87171", marginBottom: 2 },
   tagline: { fontSize: 26, fontWeight: 700, color: T.t1, lineHeight: 1.3, marginBottom: 36 },
   featureList: { display: "flex", flexDirection: "column", gap: 18 },
   feature: { display: "flex", gap: 14, alignItems: "flex-start" },
@@ -84,8 +101,15 @@ const S = {
   // Role cards
   roleGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 24 },
   roleCard: {
+    position: "relative",
     padding: "20px 16px", borderRadius: 14, border: `2px solid ${T.border}`,
     background: T.surface, cursor: "pointer", textAlign: "center", transition: "all 0.2s",
+  },
+  roleCheck: {
+    position: "absolute", top: 10, right: 10, width: 24, height: 24, borderRadius: "50%",
+    background: T.amber, color: "#000", fontSize: 13, fontWeight: 900,
+    display: "flex", alignItems: "center", justifyContent: "center",
+    boxShadow: `0 2px 8px ${T.amber}66`,
   },
   roleIcon: { fontSize: 32, marginBottom: 10, display: "block" },
   roleTitle: { fontSize: 14, fontWeight: 700, color: T.t1, marginBottom: 4 },
@@ -130,12 +154,12 @@ const S = {
     fontSize: 13, padding: "0 0 20px", display: "flex", alignItems: "center", gap: 6, fontFamily: FONT.ui,
   },
 
-  // OTP boxes
-  otpRow: { display: "flex", gap: 10, marginBottom: 20 },
+  // OTP boxes (compact — #5)
+  otpRow: { display: "flex", gap: 8, marginBottom: 20, justifyContent: "center", flexWrap: "nowrap" },
   otpBox: {
-    flex: 1, height: 54, textAlign: "center", fontSize: 22, fontWeight: 700,
+    flex: "0 0 38px", width: 38, height: 44, maxWidth: 42, textAlign: "center", fontSize: 18, fontWeight: 700,
     fontFamily: FONT.mono, background: T.surface, border: `1.5px solid ${T.border}`,
-    borderRadius: 10, color: T.t1, outline: "none", transition: "border 0.2s, box-shadow 0.2s",
+    borderRadius: 8, color: T.t1, outline: "none", transition: "border 0.2s, box-shadow 0.2s",
   },
 
   // Divider
@@ -474,7 +498,7 @@ export default function LoginPage({ onLogin }) {
       case STEPS.ROLE:
         return (
           <div className="auth-card">
-            <div style={S.stepLabel}>Welcome to AutoSpace</div>
+            <div style={S.stepLabel}>Welcome to Red Piston</div>
             <div style={S.heading}>Who are you?</div>
             <div style={S.sub}>Select your role to get the right experience.</div>
 
@@ -483,7 +507,11 @@ export default function LoginPage({ onLogin }) {
                 className={`auth-role-card ${role === "shop" ? "selected" : ""}`}
                 style={S.roleCard}
                 onClick={() => setRole("shop")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setRole("shop"); } }}
               >
+                {role === "shop" ? <span style={S.roleCheck} aria-hidden>✓</span> : null}
                 <span style={S.roleIcon}>🏪</span>
                 <div style={S.roleTitle}>Shop Owner</div>
                 <div style={S.roleDesc}>Manage inventory, billing & credit for your auto parts shop</div>
@@ -492,7 +520,11 @@ export default function LoginPage({ onLogin }) {
                 className={`auth-role-card ${role === "customer" ? "selected" : ""}`}
                 style={S.roleCard}
                 onClick={() => setRole("customer")}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setRole("customer"); } }}
               >
+                {role === "customer" ? <span style={S.roleCheck} aria-hidden>✓</span> : null}
                 <span style={S.roleIcon}>🚗</span>
                 <div style={S.roleTitle}>Customer / Mechanic</div>
                 <div style={S.roleDesc}>Find parts with fitment guarantee & order from nearby shops</div>
@@ -786,7 +818,16 @@ export default function LoginPage({ onLogin }) {
         const handleKey = isEmailVerify ? handleEmailOtpKey : handleOtpKey;
         const handleVerify = isEmailVerify ? handleVerifyEmailOtp : handleVerifyOtp;
         const handleResend = isEmailVerify
-          ? async () => { setLoading(true); try { await api.post("/api/auth/resend-verification", { email }); startResendTimer(); } catch {} setLoading(false); }
+          ? async () => {
+              setLoading(true);
+              try {
+                await api.post("/api/auth/resend-verification", { email });
+                startResendTimer();
+              } catch {
+                /* ignore — user can retry resend */
+              }
+              setLoading(false);
+            }
           : handleSendOtp;
 
         return (
@@ -920,16 +961,19 @@ export default function LoginPage({ onLogin }) {
   return (
     <>
       <style>{css}</style>
-      <div style={S.page}>
+      <div className="auth-split-page" style={S.page}>
 
         {/* ── Left branding panel ── */}
-        <div style={S.left}>
+        <div className="auth-split-left" style={S.left}>
           <div>
             <div style={S.logo}>
-              <div style={S.logoMark}>⚙️</div>
-              <span style={S.logoText}>AutoSpace</span>
+              <div style={S.logoMark} aria-hidden>⚙</div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+                <span style={S.logoSub}>AUTO PARTS SUITE</span>
+                <span style={S.logoText}>RED PISTON</span>
+              </div>
             </div>
-            <div style={S.tagline}>The smart platform for India's auto parts trade</div>
+            <div style={S.tagline}>The smart platform for India’s auto parts trade</div>
             <div style={S.featureList}>
               {FEATURES.map((f, i) => (
                 <div key={i} style={S.feature}>
@@ -949,11 +993,11 @@ export default function LoginPage({ onLogin }) {
         </div>
 
         {/* ── Right auth panel ── */}
-        <div style={S.right}>
+        <div className="auth-split-right" style={S.right}>
           <div style={S.card}>
             {/* Progress dots */}
             <div style={{ display: "flex", gap: 6, marginBottom: 32 }}>
-              {[STEPS.ROLE, STEPS.AUTH, STEPS.OTP, STEPS.PROFILE].map((s, i) => {
+              {[STEPS.ROLE, STEPS.AUTH, STEPS.OTP, STEPS.PROFILE].map((s) => {
                 const stepOrder = [STEPS.ROLE, STEPS.AUTH, STEPS.OTP, STEPS.PROFILE];
                 const current = stepOrder.indexOf(step);
                 const idx = stepOrder.indexOf(s);

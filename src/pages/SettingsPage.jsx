@@ -63,6 +63,12 @@ const S = {
     padding: "12px 20px", borderRadius: 10, fontSize: 13, fontWeight: 600,
     boxShadow: "0 8px 24px rgba(0,0,0,0.3)", zIndex: 9999, fontFamily: FONT.ui,
   },
+  linkRow: {
+    width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
+    padding: "14px 16px", borderRadius: 12, border: `1px solid ${T.border}`,
+    background: T.bg, color: T.t1, fontSize: 14, fontWeight: 600, cursor: "pointer",
+    fontFamily: FONT.ui, textAlign: "left", transition: "border-color 0.15s, background 0.15s",
+  },
 };
 
 function Toggle({ on, onToggle }) {
@@ -164,6 +170,21 @@ export function SettingsPage({ onLogout }) {
         </div>
 
         {error && <div style={S.error}>{error}</div>}
+
+        {/* ─── Quick links (Profile / Shop — was reported as unresponsive when only this page was open) ─── */}
+        <div style={S.section}>
+          <div style={S.sectionTitle}>🏪 Account &amp; shop</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <button type="button" style={S.linkRow} onClick={() => navigate("/profile")}>
+              <span>👤 My Profile</span>
+              <span style={{ color: T.t3 }}>→</span>
+            </button>
+            <button type="button" style={S.linkRow} onClick={() => navigate("/dashboard")}>
+              <span>🏪 My Shop (dashboard)</span>
+              <span style={{ color: T.t3 }}>→</span>
+            </button>
+          </div>
+        </div>
 
         {/* ─── Notifications ─── */}
         <div style={S.section}>

@@ -69,7 +69,7 @@ export function Btn({ children, onClick, variant = "amber", size = "md", full, d
                 opacity: disabled ? 0.45 : 1,
                 letterSpacing: "0.01em",
                 boxShadow: shadowVal,
-                transition: "all 0.15s cubic-bezier(0.4,0,0.2,1)",
+                transition: "all 0.08s cubic-bezier(0.4,0,0.2,1)",
                 filter: filterVal,
                 ...activeStyle,
                 ...sx,

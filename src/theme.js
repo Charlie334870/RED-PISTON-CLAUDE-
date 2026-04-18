@@ -199,17 +199,26 @@ export const GLOBAL_CSS = `
   /* ── Print styles (POS invoice) ── */
   @media print {
     body { background: #fff !important; color: #000 !important; }
-    /* Hide non-printable chrome */
+    /* Hide non-printable chrome (avoid hiding the invoice root) */
     nav, [data-print-hide], .toast-in,
-    [style*="position: fixed"] { display: none !important; }
-    /* Make content fill page */
-    [data-print-area] {
-      position: absolute !important; left: 0 !important; top: 0 !important;
-      width: 100% !important; padding: 20px !important;
-      background: #fff !important; color: #000 !important;
+    .erp-sidebar, .erp-topbar, .erp-banner, .mp-sidebar, .cmd-backdrop, .cmd-box {
+      display: none !important;
     }
-    [data-print-area] * { color: #000 !important; border-color: #ccc !important; }
-    [data-print-area] table { width: 100% !important; }
+    [data-print-area] {
+      position: static !important;
+      width: 100% !important; max-width: 100% !important;
+      padding: 16mm 14mm !important;
+      background: #fff !important; color: #000 !important;
+      font-family: ${FONT.ui} !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    [data-print-area] * { color: #000 !important; }
+    [data-print-area] table { width: 100% !important; border-collapse: collapse !important; }
+    [data-print-area] th, [data-print-area] td {
+      border: 1px solid #ccc !important; padding: 6px 8px !important; font-size: 11px !important;
+    }
+    @page { margin: 12mm; size: A4; }
   }
 
   /* ── Command palette overlay ── */
@@ -264,9 +273,6 @@ export const GLOBAL_CSS = `
     .grid-3col, .aging-grid-3 { grid-template-columns: repeat(2, 1fr) !important; }
     .checkout-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
     .inner-grid-2, .detail-grid-4 { grid-template-columns: repeat(2, 1fr) !important; }
-
-    /* Table horizontal scroll */
-    .table-scroll { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
 
     /* Marketplace nav responsive */
     .mp-nav-inner { flex-wrap: wrap !important; gap: 10px !important; padding: 12px 14px !important; }
@@ -325,5 +331,11 @@ export const GLOBAL_CSS = `
   /* ── Prevent horizontal overflow at page level ── */
   html, body { overflow-x: hidden; }
   .erp-content { min-width: 0; }
-  .table-scroll { min-width: 0; }
+  /* Inventory / POS tables: horizontal scroll on laptop widths too (not only mobile) */
+  .table-scroll {
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
 `;

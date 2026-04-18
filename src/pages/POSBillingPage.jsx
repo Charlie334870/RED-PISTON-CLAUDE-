@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { T, FONT } from "../theme";
-import { fmt, fmtDateTime, uid, generateInvoiceNumber, margin } from "../utils";
+import { fmt, fmtDateTime, margin } from "../utils";
 import { Modal, Field, Input, Select, Divider, Btn } from "../components/ui";
 import { BarcodeScanner } from "../components/BarcodeScanner.jsx";
 
@@ -15,8 +15,13 @@ import { BarcodeScanner } from "../components/BarcodeScanner.jsx";
  *   - Save as Sale or Quotation (no stock deduction)
  *   - Thermal-print-ready invoice preview
  */
-export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
+export function POSBillingPage({ products, activeShopId, shop, onMultiSale, toast }) {
     const shopProducts = useMemo(() => products.filter(p => p.shopId === activeShopId && p.isActive !== false), [products, activeShopId]);
+
+    const shopName = shop?.name || "RED PISTON — Shop";
+    const shopAddress = [shop?.address, shop?.city, shop?.pincode].filter(Boolean).join(" · ") || "India";
+    const shopGst = shop?.gstNo || shop?.gstin || "GSTIN —";
+    const shopPhone = shop?.phone || "";
 
     const [billType, setBillType] = useState("Sale"); // Sale | Quotation
     const [items, setItems] = useState([]); // { productId, name, sku, image, qty, price, discount, discountType, gstRate, buyPrice, maxStock }
@@ -32,6 +37,7 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
     const [showInvoice, setShowInvoice] = useState(false);
     const [saving, setSaving] = useState(false);
     const [invoiceNo, setInvoiceNo] = useState("");
+    const [invoiceAt, setInvoiceAt] = useState(null);
     const [scanOpen, setScanOpen] = useState(false);
     const searchRef = useRef(null);
 
@@ -69,6 +75,7 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
                 productId: p.id, name: p.name, sku: p.sku || "", image: p.image || "📦",
                 qty: 1, price: p.sellPrice, originalPrice: p.sellPrice, discount: 0, discountType: "%",
                 gstRate: p.gstRate || 18, buyPrice: p.buyPrice, maxStock: p.stock,
+                hsnCode: p.hsnCode || "",
                 priceOverrideReason: "",
             }]);
         }
@@ -142,10 +149,12 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
     const handleSubmit = async () => {
         if (!validate()) return;
         setSaving(true);
-        await new Promise(r => setTimeout(r, 300));
+        await new Promise((r) => setTimeout(r, 50));
 
-        const inv = `${billType === "Sale" ? "INV" : "EST"}-${Date.now().toString(36).toUpperCase()}`;
+        const saleTs = Date.now();
+        const inv = `${billType === "Sale" ? "INV" : "EST"}-${saleTs.toString(36).toUpperCase()}`;
         setInvoiceNo(inv);
+        setInvoiceAt(saleTs);
 
         const finalPayments = { [isUdhaar ? "Credit" : paymentMode]: grandTotal };
 
@@ -185,7 +194,7 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
             total: grandTotal,
             gstAmount: grandGst,
             profit: grandProfit,
-            date: Date.now(),
+            date: saleTs,
         });
 
         setSaving(false);
@@ -227,12 +236,13 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
     const newBill = () => {
         setItems([]); setCustomerName(""); setCustomerPhone(""); setVehicleReg(""); setMechanic(""); setNotes("");
         setPaymentMode("Cash"); setPayment({ cash: 0, upi: 0, credit: 0 }); setShowInvoice(false); setSearch("");
+        setInvoiceAt(null);
         if (searchRef.current) searchRef.current.focus();
     };
 
     // Invoice Preview
     if (showInvoice) return (
-        <div className="page-in" style={{ maxWidth: 500, margin: "0 auto" }}>
+        <div className="page-in" style={{ maxWidth: 720, margin: "0 auto" }}>
             <div style={{ background: T.emeraldBg, border: `1px solid rgba(16,185,129,0.25)`, borderRadius: 14, padding: "16px 20px", marginBottom: 20, display: "flex", gap: 12, alignItems: "center" }}>
                 <span style={{ fontSize: 28 }}>✓</span>
                 <div>
@@ -241,31 +251,64 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
                 </div>
             </div>
 
-            {/* Thermal Receipt Style Invoice */}
-            <div data-print-area style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 14, padding: "20px 24px", fontFamily: FONT.ui }}>
-                <div style={{ textAlign: "center", paddingBottom: 14, borderBottom: `1px dashed ${T.border}`, marginBottom: 14 }}>
-                    <div style={{ fontSize: 18, fontWeight: 900, color: T.t1 }}>RAVI AUTO PARTS</div>
-                    <div style={{ fontSize: 11, color: T.t3, marginTop: 2 }}>14/A, Jubilee Hills, Hyderabad · GST: 36AAXYZ1234X1Z5</div>
-                    <div style={{ fontSize: 11, color: T.t3, marginTop: 2, fontFamily: FONT.mono }}>{invoiceNo} · {fmtDateTime(Date.now())}</div>
-                    <div style={{ fontSize: 10, color: T.amber, fontWeight: 700, marginTop: 4 }}>{billType === "Sale" ? "TAX INVOICE" : "ESTIMATE / QUOTATION"}</div>
+            {/* GST invoice — screen + print (#4) */}
+            <div data-print-area className="invoice-print-root" style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 14, padding: "22px 26px", fontFamily: FONT.ui }}>
+                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, paddingBottom: 16, borderBottom: `2px solid ${T.amber}`, marginBottom: 16 }}>
+                    <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                        <div style={{ width: 52, height: 52, borderRadius: 12, background: "linear-gradient(145deg,#DC2626,#7F1D1D)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff", fontSize: 22, fontWeight: 900, flexShrink: 0 }}>RP</div>
+                        <div>
+                            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", color: "#F87171", marginBottom: 2 }}>RED PISTON</div>
+                            <div style={{ fontSize: 17, fontWeight: 900, color: T.t1, letterSpacing: "-0.02em" }}>{shopName}</div>
+                            <div style={{ fontSize: 11, color: T.t3, marginTop: 4, lineHeight: 1.45, maxWidth: 320 }}>{shopAddress}{shopPhone ? ` · ${shopPhone}` : ""}</div>
+                        </div>
+                    </div>
+                    <div style={{ textAlign: "right", minWidth: 160 }}>
+                        <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", color: T.amber }}>{billType === "Sale" ? "TAX INVOICE" : "ESTIMATE / QUOTATION"}</div>
+                        <div style={{ fontSize: 12, fontFamily: FONT.mono, fontWeight: 700, color: T.t1, marginTop: 6 }}>{invoiceNo}</div>
+                        <div style={{ fontSize: 11, color: T.t3, marginTop: 4 }}>{invoiceAt != null ? fmtDateTime(invoiceAt) : "—"}</div>
+                        <div style={{ fontSize: 10, color: T.t3, marginTop: 6 }}>GSTIN: <span style={{ fontFamily: FONT.mono, color: T.t1, fontWeight: 700 }}>{shopGst}</span></div>
+                    </div>
                 </div>
 
                 {customerName && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}><span style={{ color: T.t3 }}>Customer</span><span style={{ fontWeight: 600 }}>{customerName}</span></div>}
                 {customerPhone && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}><span style={{ color: T.t3 }}>Phone</span><span style={{ fontFamily: FONT.mono }}>{customerPhone}</span></div>}
                 {vehicleReg && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 8 }}><span style={{ color: T.t3 }}>Vehicle</span><span style={{ fontFamily: FONT.mono, color: T.amber, fontWeight: 700 }}>{vehicleReg}</span></div>}
 
-                <div style={{ borderTop: `1px dashed ${T.border}`, paddingTop: 10, marginTop: 6 }}>
-                    {items.map((item, idx) => (
-                        <div key={idx} style={{ marginBottom: 8, padding: "6px 10px", background: T.card, borderRadius: 8 }}>
-                            <div style={{ fontSize: 13, fontWeight: 600, color: T.t1, marginBottom: 2 }}>{item.image} {item.name}</div>
-                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.t3 }}>
-                                <span>{item.qty} × {fmt(item.price)}</span>
-                                <span style={{ color: T.t1, fontWeight: 700, fontFamily: FONT.mono }}>{fmt(lineCalcs[idx].afterDisc)}</span>
-                            </div>
-                            {lineCalcs[idx].discAmt > 0 && <div style={{ fontSize: 11, color: T.crimson }}>Discount: −{fmt(lineCalcs[idx].discAmt)}</div>}
-                        </div>
-                    ))}
-                </div>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, marginTop: 4 }}>
+                    <thead>
+                        <tr style={{ background: T.card, borderBottom: `1px solid ${T.border}` }}>
+                            {["#", "Item", "HSN", "Qty", "Rate", "Taxable", "GST", "Amount"].map((h) => (
+                                <th key={h} style={{ padding: "8px 6px", textAlign: h === "Item" ? "left" : "right", color: T.t3, fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>{h}</th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {items.map((item, idx) => {
+                            const lc = lineCalcs[idx];
+                            const taxable = lc.afterDisc - lc.gstAmt;
+                            const hsn = item.hsnCode || "9989";
+                            return (
+                                <tr key={idx} style={{ borderBottom: `1px solid ${T.border}` }}>
+                                    <td style={{ padding: "8px 6px", fontFamily: FONT.mono, color: T.t3 }}>{idx + 1}</td>
+                                    <td style={{ padding: "8px 6px", fontWeight: 600, color: T.t1 }}>
+                                        {item.image && typeof item.image === "string" && !item.image.startsWith("http") ? `${item.image} ` : ""}{item.name}
+                                    </td>
+                                    <td style={{ padding: "8px 6px", fontFamily: FONT.mono, fontSize: 11, color: T.t2, textAlign: "right" }}>{hsn}</td>
+                                    <td style={{ padding: "8px 6px", fontFamily: FONT.mono, textAlign: "right" }}>{item.qty}</td>
+                                    <td style={{ padding: "8px 6px", fontFamily: FONT.mono, textAlign: "right" }}>{fmt(item.price)}</td>
+                                    <td style={{ padding: "8px 6px", fontFamily: FONT.mono, textAlign: "right" }}>{fmt(taxable)}</td>
+                                    <td style={{ padding: "8px 6px", fontFamily: FONT.mono, textAlign: "right", color: T.t3 }}>{fmt(lc.gstAmt)}</td>
+                                    <td style={{ padding: "8px 6px", fontFamily: FONT.mono, fontWeight: 800, textAlign: "right" }}>{fmt(lc.afterDisc)}</td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+                {items.some((_, idx) => lineCalcs[idx].discAmt > 0) && (
+                    <div style={{ fontSize: 11, color: T.crimson, marginTop: 8 }}>
+                        {items.map((item, idx) => lineCalcs[idx].discAmt > 0 ? <div key={idx}>Line discount ({item.name.slice(0, 24)}): −{fmt(lineCalcs[idx].discAmt)}</div> : null)}
+                    </div>
+                )}
 
                 <div style={{ borderTop: `1px solid ${T.border}`, paddingTop: 10, marginTop: 6 }}>
                     {grandDiscount > 0 && <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.crimson, marginBottom: 4 }}><span>Total Discount</span><span>−{fmt(grandDiscount)}</span></div>}
@@ -275,10 +318,14 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
                     </div>
                 </div>
 
-                <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${T.border}` }}>
+                <div style={{ marginTop: 12, paddingTop: 12, borderTop: `1px dashed ${T.border}` }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: T.t3, marginBottom: 2 }}>
                         <span>{isUdhaar ? "Credit (Udhaar)" : `Paid via ${paymentMode}`}</span><span style={{ fontFamily: FONT.mono }}>{fmt(grandTotal)}</span>
                     </div>
+                </div>
+                <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${T.border}`, fontSize: 10, color: T.t4, textAlign: "center", lineHeight: 1.5 }}>
+                    This is a computer-generated {billType === "Sale" ? "tax invoice" : "quotation"}. Subject to jurisdiction in India.
+                    <br />Powered by RED PISTON · Thank you for your business.
                 </div>
             </div>
 
@@ -286,7 +333,7 @@ export function POSBillingPage({ products, activeShopId, onMultiSale, toast }) {
                 <Btn variant="ghost" full style={{ fontSize: 12 }} onClick={() => window.print()}>🖨 Print</Btn>
                 <Btn variant="ghost" full style={{ fontSize: 12 }} onClick={() => {
                     const itemsText = items.map((item, idx) => `${item.name}: ${item.qty} × ${fmt(item.price)} = ${fmt(lineCalcs[idx].afterDisc)}`).join("\n");
-                    const msg = encodeURIComponent(`📋 ${billType === "Sale" ? "Invoice" : "Quotation"} ${invoiceNo}\n\n${itemsText}\n\nTotal: ${fmt(grandTotal)}${grandDiscount > 0 ? `\nDiscount: -${fmt(grandDiscount)}` : ""}\n\nThank you for your business!\n— Ravi Auto Parts, Hyderabad`);
+                    const msg = encodeURIComponent(`📋 ${billType === "Sale" ? "Invoice" : "Quotation"} ${invoiceNo}\n\n${itemsText}\n\nTotal: ${fmt(grandTotal)}${grandDiscount > 0 ? `\nDiscount: -${fmt(grandDiscount)}` : ""}\n\nThank you for your business!\n— ${shopName}`);
                     const phone = customerPhone ? customerPhone.replace(/\D/g, "") : "";
                     window.open(`https://wa.me/${phone}?text=${msg}`, "_blank");
                 }}>💬 WhatsApp</Btn>

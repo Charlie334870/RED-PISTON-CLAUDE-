@@ -38,7 +38,7 @@ export function PurchaseModal({ open, onClose, product, products, onSave, toast 
     const handleSave = async () => {
         if (!validate()) return;
         setSaving(true);
-        await new Promise(r => setTimeout(r, 300));
+        await new Promise((r) => setTimeout(r, 50));
         onSave({
             productId: f.productId,
             qty: +f.qty,

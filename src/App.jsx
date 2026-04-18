@@ -228,17 +228,21 @@ function ERPShell({ children }) {
         paddingTop: 10, gap: 2,
       }}>
         {/* Brand mark */}
-        <div className="sidebar-brand" style={{
-          width: 40, height: 40, borderRadius: 12,
-          background: `linear-gradient(135deg, ${T.amber}, ${T.amberDim})`,
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 17, fontWeight: 900, color: "#000",
-          boxShadow: `0 2px 12px ${T.amber}44`, marginBottom: 3,
-          flexShrink: 0,
-        }}>
+        <div
+          className="sidebar-brand"
+          title="RED PISTON"
+          style={{
+            width: 40, height: 40, borderRadius: 12,
+            background: "linear-gradient(145deg, #DC2626, #7F1D1D)",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: 17, fontWeight: 900, color: "#fff",
+            boxShadow: "0 2px 12px rgba(220,38,38,0.35)", marginBottom: 3,
+            flexShrink: 0,
+          }}
+        >
           {shop.name?.charAt(0) || "S"}
         </div>
-        <div className="sidebar-brand" style={{ fontSize: 7, color: T.amber, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
+        <div className="sidebar-brand" style={{ fontSize: 7, color: "#F87171", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
           ERP
         </div>
 
@@ -392,6 +396,19 @@ function MPShell({ children }) {
   );
 }
 
+/** Profile / Settings keep the ERP or marketplace shell so navigation and menus stay usable. */
+function AuthenticatedShell({ user, children }) {
+  if (!user) return <Navigate to="/login" replace />;
+  const r = user.role;
+  if (r === "SHOP_OWNER" || r === "CASHIER" || r === "MANAGER") {
+    return <ERPShell>{children}</ERPShell>;
+  }
+  if (r === "CUSTOMER" || r === "MECHANIC") {
+    return <MPShell>{children}</MPShell>;
+  }
+  return <>{children}</>;
+}
+
 // ========== ADMIN SHELL ==========
 function AdminShell({ children }) {
   const { toasts, removeToast } = useContext(AppCtx);
@@ -492,9 +509,16 @@ function AppContent() {
       navigate(dest, { replace: true });
     }, [navigate, setActiveShopId]);
 
+    // Defer inventory sync until after first paint so login → dashboard feels instant (#9).
     useEffect(() => {
       if (!currentUser) return;
-      syncFromAPI().catch(err => console.warn('[App] Post-login sync failed:', err));
+      const run = () => syncFromAPI().catch((err) => console.warn("[App] Post-login sync failed:", err));
+      if (typeof requestIdleCallback !== "undefined") {
+        const id = requestIdleCallback(run, { timeout: 1200 });
+        return () => cancelIdleCallback(id);
+      }
+      const t = setTimeout(run, 0);
+      return () => clearTimeout(t);
     }, [currentUser, syncFromAPI]);
 
   const handleLogout = useCallback(() => {
@@ -813,6 +837,11 @@ function AppContent() {
     return shopSuffix + "-" + Date.now().toString(36).toUpperCase();
   }, [activeShopId]);
 
+  const posShop = useMemo(
+    () => (shops || []).find((s) => s.id === activeShopId) || null,
+    [shops, activeShopId],
+  );
+
   // ── Loading state — skeletal screen, no spinner ──
   if (!loaded) {
     return (
@@ -852,7 +881,7 @@ function AppContent() {
         {/* ERP routes — SHOP_OWNER */}
         <Route path="/dashboard" element={currentUser?.role === "SHOP_OWNER" ? <ERPShell><DashboardPage products={products} movements={movements} orders={orders} activeShopId={activeShopId} onNavigate={(p) => navigate("/" + p)} jobCards={jobCards} parties={parties} vehicles={vehicles} /></ERPShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
         <Route path="/inventory" element={currentUser?.role === "SHOP_OWNER" ? <ERPShell><InventoryPage products={products} movements={movements} activeShopId={activeShopId} onAdd={() => setCatalogModal(true)} onEdit={(p) => setPModal({ open: true, product: p })} onSale={handleSale} onPurchase={handlePurchase} onAdjust={handleAdjustment} toast={toast} /></ERPShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
-        <Route path="/billing" element={currentUser?.role === "SHOP_OWNER" ? <ERPShell><POSBillingPage products={products} activeShopId={activeShopId} onMultiSale={handleMultiItemSale} toast={toast} /></ERPShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
+        <Route path="/billing" element={currentUser?.role === "SHOP_OWNER" ? <ERPShell><POSBillingPage products={products} activeShopId={activeShopId} shop={posShop} onMultiSale={handleMultiItemSale} toast={toast} /></ERPShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
         <Route path="/parties" element={currentUser?.role === "SHOP_OWNER" ? <ERPShell><PartiesPage parties={parties} movements={movements} vehicles={vehicles} activeShopId={activeShopId} onSaveParty={(p) => { const exists = (parties || []).find((x) => x.id === p.id); saveParties(exists ? parties.map((x) => (x.id === p.id ? p : x)) : [...(parties || []), p]); logAudit(exists ? "PARTY_UPDATED" : "PARTY_CREATED", "party", p.id, p.name); }} onSaveVehicle={(v) => { const exists = (vehicles || []).find((x) => x.id === v.id); saveVehicles(exists ? vehicles.map((x) => (x.id === v.id ? v : x)) : [...(vehicles || []), v]); }} toast={toast} /></ERPShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
         <Route path="/workshop" element={currentUser?.role === "SHOP_OWNER" ? <ERPShell><WorkshopPage jobCards={jobCards} vehicles={vehicles} parties={parties} products={products} activeShopId={activeShopId} onSaveJobCard={(jc) => { const exists = (jobCards || []).find((x) => x.id === jc.id); saveJobCards(exists ? jobCards.map((x) => (x.id === jc.id ? jc : x)) : [...(jobCards || []), jc]); logAudit(exists ? "JOB_CARD_UPDATED" : "JOB_CARD_CREATED", "job_card", jc.id, `${jc.jobNumber} — ${jc.status}`); }} toast={toast} /></ERPShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
         <Route path="/history" element={currentUser?.role === "SHOP_OWNER" ? <ERPShell><HistoryPage movements={movements} activeShopId={activeShopId} /></ERPShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
@@ -865,9 +894,9 @@ function AppContent() {
         <Route path="/marketplace/pricing" element={currentUser ? <MPShell><PricingPage onBack={() => navigate("/marketplace")} /></MPShell> : <Navigate to="/login" replace />} />
         <Route path="/marketplace/checkout" element={currentUser ? <MPShell><CheckoutPage onBack={() => navigate("/marketplace")} onOrderPlaced={() => navigate("/marketplace/orders")} /></MPShell> : <Navigate to="/login" replace />} />
 
-        {/* Profile & Settings (authenticated) */}
-        <Route path="/profile" element={currentUser ? <ProfilePage user={currentUser} onUserUpdate={(u) => setCurrentUser(u)} /> : <Navigate to="/login" replace />} />
-        <Route path="/settings" element={currentUser ? <SettingsPage onLogout={handleLogout} /> : <Navigate to="/login" replace />} />
+        {/* Profile & Settings — wrapped in ERP/Marketplace shell so nav + dropdown routes work reliably (#2). */}
+        <Route path="/profile" element={<AuthenticatedShell user={currentUser}><ProfilePage user={currentUser} onUserUpdate={(u) => setCurrentUser(u)} /></AuthenticatedShell>} />
+        <Route path="/settings" element={<AuthenticatedShell user={currentUser}><SettingsPage onLogout={handleLogout} /></AuthenticatedShell>} />
 
         {/* Admin */}
         <Route path="/admin" element={currentUser?.role === "PLATFORM_ADMIN" ? <AdminShell><AdminPage /></AdminShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, Fragment } from "react";
 import { T, FONT } from "../theme";
 import { CATEGORIES, stockStatus, margin, fmt, downloadCSV, generateCSV } from "../utils";
 import { Badge, Btn, Input, Select } from "../components/ui";
@@ -272,7 +272,7 @@ export function InventoryPage({ products, movements, activeShopId, onAdd, onEdit
             {filtered.length > 0 && (
             <div style={{ background: T.card, border: `1px solid ${T.border}`, borderRadius: 14, overflow: "hidden" }}>
               <div className="table-scroll">
-                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <table style={{ width: "100%", minWidth: 1020, borderCollapse: "collapse" }}>
                     <thead>
                         <tr style={{ background: T.surface, borderBottom: `1px solid ${T.border}` }}>
                             <th style={{ padding: "10px 12px", width: 30 }}>
@@ -294,8 +294,8 @@ export function InventoryPage({ products, movements, activeShopId, onAdd, onEdit
                             const mg = margin(p.buyPrice, p.sellPrice);
                             const st = stockStatus(p);
                             return (
-                                <>
-                                    <tr key={p.id} className="row-hover" onClick={() => setExpandedId(expandedId === p.id ? null : p.id)} style={{
+                                <Fragment key={p.id}>
+                                    <tr className="row-hover" onClick={() => setExpandedId(expandedId === p.id ? null : p.id)} style={{
                                         borderBottom: expandedId === p.id ? "none" : `1px solid ${T.border}`,
                                         background: selectedIds.includes(p.id) ? `${T.sky}08` : (expandedId === p.id ? T.surface : T.card),
                                         cursor: "pointer", transition: "background 0.15s",
@@ -440,7 +440,7 @@ export function InventoryPage({ products, movements, activeShopId, onAdd, onEdit
                                             </td>
                                         </tr>
                                     )}
-                                </>
+                                </Fragment>
                             );
                         })}
                     </tbody>
