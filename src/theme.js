@@ -1,15 +1,15 @@
 export const T = {
-  bg: "#0A0F1D",   // Deep navy background
-  surface: "#121B2F",   // Progressive slate surface
-  card: "#1A253D",   // Elevated card surface
-  cardHover: "#23314F",
-  border: "#2A3B59",
-  borderHi: "#3B5075",
-  // Amber — primary brand
-  amber: "#F59E0B",
-  amberDim: "#92400E",
-  amberGlow: "rgba(245,158,11,0.12)",
-  amberSoft: "rgba(245,158,11,0.06)",
+  bg: "#000000",   // True Black background
+  surface: "#0A0A0A",   // Very Dark Gray surface
+  card: "#121212",   // Elevated card surface
+  cardHover: "#1A1A1A",
+  border: "#262626",
+  borderHi: "#404040",
+  // Red — primary brand
+  amber: "#E31837", // Red
+  amberDim: "#991B1B",
+  amberGlow: "rgba(227, 24, 55, 0.15)",
+  amberSoft: "rgba(227, 24, 55, 0.08)",
   // Emerald — profit/success (fitment/stock)
   emerald: "#10B981",
   emeraldDim: "#065F46",
@@ -78,7 +78,7 @@ export const GLOBAL_CSS = `
 
   /* Ambient Effects */
   @keyframes float    { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  @keyframes glowPulse { 0%,100% { box-shadow: 0 0 20px rgba(245,158,11,0.1); } 50% { box-shadow: 0 0 30px rgba(245,158,11,0.25); } }
+  @keyframes glowPulse { 0%,100% { box-shadow: 0 0 20px rgba(227,24,55,0.1); } 50% { box-shadow: 0 0 30px rgba(227,24,55,0.25); } }
   @keyframes borderGlow { 0%,100% { border-color: ${T.border}; } 50% { border-color: ${T.borderHi}; } }
 
   /* ═══════ UTILITY CLASSES ═══════ */
@@ -121,7 +121,7 @@ export const GLOBAL_CSS = `
   .btn-hover-solid { transition: all 0.2s cubic-bezier(0.16,1,0.3,1); }
   .btn-hover-solid:hover:not(:disabled) {
     transform: translateY(-2px) scale(1.02);
-    box-shadow: 0 8px 30px rgba(245,158,11,0.35), 0 2px 8px rgba(245,158,11,0.2);
+    box-shadow: 0 8px 30px rgba(227,24,55,0.35), 0 2px 8px rgba(227,24,55,0.2);
     filter: brightness(1.08);
   }
   .btn-hover-solid:active:not(:disabled) { transform: translateY(0) scale(1); }
@@ -147,7 +147,7 @@ export const GLOBAL_CSS = `
   }
 
   /* Glow utilities */
-  .glow-amber   { box-shadow: 0 0 24px rgba(245,158,11,0.2), 0 0 48px rgba(245,158,11,0.05); }
+  .glow-amber   { box-shadow: 0 0 24px rgba(227,24,55,0.2), 0 0 48px rgba(227,24,55,0.05); }
   .glow-emerald { box-shadow: 0 0 24px rgba(16,185,129,0.15); }
   .glow-crimson { box-shadow: 0 0 24px rgba(239,68,68,0.15); }
   .glow-sky     { box-shadow: 0 0 24px rgba(56,189,248,0.15); }
@@ -162,7 +162,7 @@ export const GLOBAL_CSS = `
 
   /* Gradient text */
   .gradient-text {
-    background: linear-gradient(135deg, ${T.amber}, #FBBF24);
+    background: linear-gradient(135deg, ${T.amber}, #ef4444);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -199,6 +199,14 @@ export const GLOBAL_CSS = `
   /* ── Print styles (POS invoice) ── */
   @media print {
     body { background: #fff !important; color: #000 !important; }
+    .invoice-print { 
+      padding: 40px; 
+      background: white !important; 
+      color: black !important;
+    }
+    .invoice-header { display: flex; justify-content: space-between; border-bottom: 2px solid #ccc; }
+    .gst-box { border: 1px solid #000; padding: 10px; font-weight: bold; }
+
     /* Hide non-printable chrome (avoid hiding the invoice root) */
     nav, [data-print-hide], .toast-in,
     .erp-sidebar, .erp-topbar, .erp-banner, .mp-sidebar, .cmd-backdrop, .cmd-box {

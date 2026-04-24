@@ -222,11 +222,12 @@ router.post('/bulk-stock-in', authenticate, requireShopOwner, async (req, res, n
     const resultMovements = []; // all Movement objects created
     const errors = [];
 
-    for (const item of items) {
-      const {
-        masterPartId, sellingPrice, buyingPrice, stockQty,
-        rackLocation, minStockAlert, shopSpecificNotes,
-      } = item;
+    await prisma.$transaction(async (tx) => {
+      for (const item of items) {
+        const {
+          masterPartId, sellingPrice, buyingPrice, stockQty,
+          rackLocation, minStockAlert, shopSpecificNotes,
+        } = item;
 
       if (!masterPartId || sellingPrice == null) {
         errors.push({ masterPartId, error: 'masterPartId and sellingPrice are required' });
@@ -239,7 +240,7 @@ router.post('/bulk-stock-in', authenticate, requireShopOwner, async (req, res, n
         const sellP   = parseFloat(sellingPrice);
         const minAlert = minStockAlert ? parseInt(minStockAlert) : 5;
 
-        const existing = await prisma.shopInventory.findUnique({
+        const existing = await tx.shopInventory.findUnique({
           where: { shopId_masterPartId: { shopId: req.shopId, masterPartId } },
         });
 
@@ -255,7 +256,7 @@ router.post('/bulk-stock-in', authenticate, requireShopOwner, async (req, res, n
             ...(shopSpecificNotes     && { shopSpecificNotes }),
             ...(qty > 0               && { stockQty: { increment: qty }, lastPurchasedAt: new Date() }),
           };
-          await prisma.shopInventory.update({
+          await tx.shopInventory.update({
             where: { inventoryId: existing.inventoryId },
             data: updateData,
           });
@@ -263,7 +264,7 @@ router.post('/bulk-stock-in', authenticate, requireShopOwner, async (req, res, n
           movType = 'PURCHASE';
         } else {
           // ── New to shop: create inventory row ──────────────────────────────
-          const created = await prisma.shopInventory.create({
+          const created = await tx.shopInventory.create({
             data: {
               shopId:            req.shopId,
               masterPartId,
@@ -283,7 +284,7 @@ router.post('/bulk-stock-in', authenticate, requireShopOwner, async (req, res, n
         // ── Record movement ───────────────────────────────────────────────────
         let mov = null;
         if (qty > 0) {
-          mov = await prisma.movement.create({
+          mov = await tx.movement.create({
             data: {
               shopId:      req.shopId,
               inventoryId: invId,
@@ -298,7 +299,7 @@ router.post('/bulk-stock-in', authenticate, requireShopOwner, async (req, res, n
         }
 
         // ── Re-fetch full inventory row with masterPart ───────────────────────
-        const fullInv = await prisma.shopInventory.findUnique({
+        const fullInv = await tx.shopInventory.findUnique({
           where: { inventoryId: invId },
           include: { masterPart: true },
         });
@@ -307,6 +308,7 @@ router.post('/bulk-stock-in', authenticate, requireShopOwner, async (req, res, n
         errors.push({ masterPartId, error: e.message });
       }
     }
+    });
 
     const created = resultItems.filter(r => r._status === 'created').length;
     const updated = resultItems.filter(r => r._status === 'updated').length;

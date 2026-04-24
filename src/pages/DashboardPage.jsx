@@ -246,7 +246,7 @@ export function DashboardPage({ products, movements, orders, activeShopId, onNav
                     <td style={{ padding: "10px 12px", color: T.t4, fontFamily: FONT.mono, fontSize: 12, fontWeight: 700 }}>{String(i + 1).padStart(2, "0")}</td>
                     <td style={{ padding: "10px 12px", maxWidth: 160 }}>
                       <div style={{ fontWeight: 700, color: T.t1, fontSize: 13, display: "flex", gap: 6, alignItems: "center" }}>
-                        <span>{p.image}</span>
+                        {p.image?.startsWith("http") ? <img src={p.image} alt="" style={{width: 24, height: 24, borderRadius: 4, objectFit: "cover"}} /> : <span>{p.image}</span>}
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</span>
                       </div>
                       <div style={{ height: 3, background: `${T.amber}33`, borderRadius: 2, marginTop: 4 }}>
@@ -433,7 +433,7 @@ export function DashboardPage({ products, movements, orders, activeShopId, onNav
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 10 }}>
             {prodStats.filter(p => p.sold === 0 && p.stock > 0).slice(0, 6).map(p => (
               <div key={p.id} style={{ background: T.crimsonBg, border: `1px solid rgba(239,68,68,0.2)`, borderRadius: 10, padding: "12px 14px" }}>
-                <span style={{ fontSize: 22 }}>{p.image}</span>
+                {p.image?.startsWith("http") ? <img src={p.image} alt="" style={{width: 32, height: 32, borderRadius: 6, objectFit: "cover"}} /> : <span style={{ fontSize: 22 }}>{p.image}</span>}
                 <div style={{ fontWeight: 700, color: T.t1, fontSize: 13, marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
                 <div style={{ fontSize: 12, color: T.t3, marginTop: 4 }}>{p.stock} units · <span style={{ color: T.crimson, fontWeight: 700, fontFamily: FONT.mono }}>{fmt(p.buyPrice * p.stock)}</span> stuck</div>
               </div>
@@ -450,7 +450,7 @@ export function DashboardPage({ products, movements, orders, activeShopId, onNav
             const st = stockStatus(p); const m = STATUS[st];
             return (
               <div key={p.id} style={{ display: "flex", gap: 14, padding: "10px 14px", background: m.bg, borderRadius: 10, marginBottom: 8, border: `1px solid ${m.color}22`, alignItems: "center" }}>
-                <span style={{ fontSize: 22 }}>{p.image}</span>
+                {p.image?.startsWith("http") ? <img src={p.image} alt="" style={{width: 32, height: 32, borderRadius: 6, objectFit: "cover"}} /> : <span style={{ fontSize: 22 }}>{p.image}</span>}
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700, color: T.t1, fontSize: 14 }}>{p.name}</div>
                   <div style={{ fontSize: 12, color: T.t3, marginTop: 2 }}>{p.location} · {p.supplier}</div>
@@ -567,7 +567,7 @@ export function DashboardPage({ products, movements, orders, activeShopId, onNav
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
                 {expiring.slice(0, 6).map(p => (
                   <div key={p.id} style={{ background: p.isExpired ? T.crimsonBg : T.amberGlow, border: `1px solid ${p.isExpired ? "rgba(239,68,68,0.2)" : "rgba(245,158,11,0.2)"}`, borderRadius: 10, padding: "12px 14px" }}>
-                    <span style={{ fontSize: 20 }}>{p.image}</span>
+                    {p.image?.startsWith("http") ? <img src={p.image} alt="" style={{width: 24, height: 24, borderRadius: 4, objectFit: "cover"}} /> : <span style={{ fontSize: 20 }}>{p.image}</span>}
                     <div style={{ fontWeight: 700, color: T.t1, fontSize: 13, marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
                     <div style={{ fontSize: 12, color: p.isExpired ? T.crimson : T.amber, fontWeight: 800, marginTop: 4 }}>
                       {p.isExpired ? `❌ EXPIRED ${Math.abs(p.daysLeft)}d ago` : `⏰ ${p.daysLeft} days left`}

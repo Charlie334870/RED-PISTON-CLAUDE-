@@ -175,11 +175,11 @@ export function SettingsPage({ onLogout }) {
         <div style={S.section}>
           <div style={S.sectionTitle}>🏪 Account &amp; shop</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <button type="button" style={S.linkRow} onClick={() => navigate("/profile")}>
+            <button type="button" style={S.linkRow} onClick={() => navigate("/profile", { replace: false })}>
               <span>👤 My Profile</span>
               <span style={{ color: T.t3 }}>→</span>
             </button>
-            <button type="button" style={S.linkRow} onClick={() => navigate("/dashboard")}>
+            <button type="button" style={S.linkRow} onClick={() => navigate("/dashboard", { replace: false })}>
               <span>🏪 My Shop (dashboard)</span>
               <span style={{ color: T.t3 }}>→</span>
             </button>

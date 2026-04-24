@@ -19,6 +19,7 @@ import { CartDrawer } from "./marketplace/components/CartDrawer";
 
 // ── Lazy-loaded pages (each becomes its own JS chunk, loaded on first visit) ──
 // Named-export pages need the .then() unwrap since React.lazy requires a default export.
+const LandingPage       = lazy(() => import("./pages/LandingPage").then(m => ({ default: m.LandingPage })));
 const LoginPage         = lazy(() => import("./pages/LoginPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const ProfilePage       = lazy(() => import("./pages/ProfilePage").then(m => ({ default: m.ProfilePage })));
@@ -233,16 +234,16 @@ function ERPShell({ children }) {
           title="RED PISTON"
           style={{
             width: 40, height: 40, borderRadius: 12,
-            background: "linear-gradient(145deg, #DC2626, #7F1D1D)",
+            background: `linear-gradient(145deg, ${T.amber}, ${T.amberDim})`,
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 17, fontWeight: 900, color: "#fff",
-            boxShadow: "0 2px 12px rgba(220,38,38,0.35)", marginBottom: 3,
+            boxShadow: `0 2px 12px ${T.amber}55`, marginBottom: 3,
             flexShrink: 0,
           }}
         >
           {shop.name?.charAt(0) || "S"}
         </div>
-        <div className="sidebar-brand" style={{ fontSize: 7, color: "#F87171", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
+        <div className="sidebar-brand" style={{ fontSize: 7, color: T.amber, fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
           ERP
         </div>
 
@@ -254,13 +255,13 @@ function ERPShell({ children }) {
               onClick={() => navigate(n.path)}
               title={`${n.label}`}
               style={{
-                width: 58, height: 46, borderRadius: 10,
+                width: 64, height: 56, borderRadius: 10,
                 border: "none",
                 cursor: "pointer",
                 background: isActive ? T.amberGlow : "transparent",
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-                gap: 1, transition: "background 0.15s, opacity 0.15s",
-                padding: "2px 0", position: "relative",
+                gap: 4, transition: "background 0.15s, opacity 0.15s",
+                padding: "4px 0", position: "relative",
                 outline: "none",
               }}
               onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = `${T.amber}0d`; }}
@@ -276,9 +277,9 @@ function ERPShell({ children }) {
                   boxShadow: `0 0 8px ${T.amber}66`,
                 }} />
               )}
-              <span style={{ fontSize: 14 }}>{n.icon}</span>
+              <span style={{ fontSize: 20 }}>{n.icon}</span>
               <span style={{
-                fontSize: 7, fontWeight: 700,
+                fontSize: 10, fontWeight: 700,
                 color: isActive ? T.amber : T.t3,
                 fontFamily: FONT.ui, letterSpacing: "0.02em",
                 transition: "color 0.15s",
@@ -358,12 +359,12 @@ function MPShell({ children }) {
               onClick={() => navigate(a.path)}
               title={a.label}
               style={{
-                width: 58, height: 48, borderRadius: 10,
+                width: 64, height: 56, borderRadius: 10,
                 border: "none",
                 cursor: "pointer",
                 background: isActive ? `${a.color}18` : "transparent",
                 display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-                gap: 2, transition: "background 0.15s",
+                gap: 4, transition: "background 0.15s",
                 padding: "4px 0", position: "relative", outline: "none",
               }}
               onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = `${a.color}0d`; }}
@@ -377,9 +378,9 @@ function MPShell({ children }) {
                   background: a.color,
                 }} />
               )}
-              <span style={{ fontSize: 15 }}>{a.icon}</span>
+              <span style={{ fontSize: 20 }}>{a.icon}</span>
               <span style={{
-                fontSize: 8, fontWeight: 700,
+                fontSize: 10, fontWeight: 700,
                 color: isActive ? a.color : T.t3,
                 fontFamily: FONT.ui, letterSpacing: "0.02em",
                 transition: "color 0.15s",
@@ -533,7 +534,7 @@ function AppContent() {
     localStorage.removeItem("as_user");
     localStorage.removeItem("as_refresh_token");
     setCurrentUser(null);
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   }, [navigate, clearStore]);
 
   // ── Business handlers ──
@@ -875,6 +876,7 @@ function AppContent() {
       <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Public */}
+        <Route path="/" element={currentUser ? <Navigate to={getDefaultRoute(currentUser.role)} replace /> : <LandingPage />} />
         <Route path="/login" element={currentUser ? <Navigate to={getDefaultRoute(currentUser.role)} replace /> : <LoginPage onLogin={handleLogin} />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
@@ -902,7 +904,7 @@ function AppContent() {
         <Route path="/admin" element={currentUser?.role === "PLATFORM_ADMIN" ? <AdminShell><AdminPage /></AdminShell> : <Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
 
         {/* Catch-all */}
-        <Route path="*" element={<Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/login"} replace />} />
+        <Route path="*" element={<Navigate to={currentUser ? getDefaultRoute(currentUser.role) : "/"} replace />} />
       </Routes>
       </Suspense>
 

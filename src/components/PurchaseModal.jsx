@@ -70,7 +70,7 @@ export function PurchaseModal({ open, onClose, product, products, onSave, toast 
                         <Select value={f.productId} onChange={v => {
                             const p = products?.find(x => x.id === v);
                             setF(prev => ({ ...prev, productId: v, supplier: p?.supplier || "", buyPrice: String(p?.buyPrice || ""), newSellPrice: String(p?.sellPrice || ""), gst: p?.gst || 18 }));
-                        }} options={[{ value: "", label: "— Select product —" }, ...(products || []).map(p => ({ value: p.id, label: `${p.image} ${p.name} (Stock: ${p.stock})` }))]} />
+                        }} options={[{ value: "", label: "— Select product —" }, ...(products || []).map(p => ({ value: p.id, label: `${p.image?.startsWith("http") ? "📦" : (p.image || "📦")} ${p.name} (Stock: ${p.stock})` }))]} />
                     </Field>
                 </div>
             )}
@@ -78,7 +78,7 @@ export function PurchaseModal({ open, onClose, product, products, onSave, toast 
             {/* Product Info bar */}
             {sel && (
                 <div style={{ background: T.skyBg, border: `1px solid rgba(56,189,248,0.2)`, borderRadius: 10, padding: "12px 16px", marginBottom: 20, display: "flex", gap: 14, alignItems: "center" }}>
-                    <span style={{ fontSize: 32 }}>{sel.image}</span>
+                    {sel.image?.startsWith("http") ? <img src={sel.image} alt="" style={{ width: 44, height: 44, borderRadius: 8, objectFit: "cover" }} /> : <span style={{ fontSize: 32 }}>{sel.image || "📦"}</span>}
                     <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 700, color: T.t1, fontSize: 14 }}>{sel.name}</div>
                         <div style={{ fontSize: 12, color: T.t3, marginTop: 2, fontFamily: FONT.mono }}>{sel.sku} · {sel.category} · {sel.brand}</div>

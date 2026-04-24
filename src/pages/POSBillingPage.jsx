@@ -430,7 +430,7 @@ export function POSBillingPage({ products, activeShopId, shop, onMultiSale, toas
                                 width: "100%", padding: "12px 16px", background: "transparent", border: "none", borderBottom: `1px solid ${T.border}`,
                                 color: T.t1, cursor: "pointer", textAlign: "left", fontFamily: FONT.ui, display: "flex", alignItems: "center", gap: 12, transition: "background 0.1s",
                             }} className="row-hover">
-                                <span style={{ fontSize: 22 }}>{p.image}</span>
+                                {p.image?.startsWith("http") ? <img src={p.image} alt="" style={{width: 32, height: 32, borderRadius: 6, objectFit: "cover"}} /> : <span style={{ fontSize: 22 }}>{p.image}</span>}
                                 <div style={{ flex: 1 }}>
                                     <div style={{ fontWeight: 700, fontSize: 14 }}>{p.name}</div>
                                     <div style={{ fontSize: 11, color: T.t3, fontFamily: FONT.mono, marginTop: 2 }}>{p.sku} · {p.brand} · Stock: {p.stock}</div>

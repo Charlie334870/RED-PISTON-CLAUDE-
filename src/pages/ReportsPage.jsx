@@ -590,7 +590,7 @@ export function ReportsPage({ movements, products, activeShopId, onPaymentReceip
                                         return (
                                             <div key={p.id} style={{ background: T.crimsonBg, border: `1px solid rgba(239,68,68,0.2)`, borderRadius: 10, padding: "12px 14px" }}>
                                                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                                                    <span style={{ fontSize: 22 }}>{p.image}</span>
+                                                    {p.image?.startsWith("http") ? <img src={p.image} alt="" style={{width: 32, height: 32, borderRadius: 6, objectFit: "cover"}} /> : <span style={{ fontSize: 22 }}>{p.image}</span>}
                                                     <div style={{ flex: 1 }}>
                                                         <div style={{ fontWeight: 700, color: T.t1, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
                                                         <div style={{ fontSize: 11, color: T.t3, marginTop: 2 }}>{p.stock} units · {fmt(p.buyPrice * p.stock)} locked</div>

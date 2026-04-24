@@ -1,4 +1,14 @@
 import { T } from './theme';
+import { useState, useEffect } from 'react';
+
+export function useDebounce(value, delay) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
 
 export const CATEGORIES = ["Engine", "Brakes", "Electrical", "Suspension", "Filters", "Cooling", "Body", "Tyres", "Lubrication", "Transmission", "Clutch", "Steering"];
 export const POSITIONS = ["Front", "Rear", "Left", "Right"];

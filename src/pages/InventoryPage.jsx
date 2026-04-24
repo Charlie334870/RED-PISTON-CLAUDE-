@@ -1,6 +1,6 @@
 import { useState, useMemo, Fragment } from "react";
 import { T, FONT } from "../theme";
-import { CATEGORIES, stockStatus, margin, fmt, downloadCSV, generateCSV } from "../utils";
+import { CATEGORIES, stockStatus, margin, fmt, downloadCSV, generateCSV, useDebounce } from "../utils";
 import { Badge, Btn, Input, Select } from "../components/ui";
 import { PurchaseModal } from "../components/PurchaseModal";
 import { SaleModal } from "../components/SaleModal";
@@ -25,6 +25,8 @@ export function InventoryPage({ products, movements, activeShopId, onAdd, onEdit
     const [selYear, setSelYear] = useState("");
     const [selectedIds, setSelectedIds] = useState([]);
 
+    const debouncedSearch = useDebounce(search, 300);
+
     const brandModels = useMemo(() => selBrand ? getModelsForMfg(selBrand) : [], [selBrand]);
     const modelYears = useMemo(() => selModel ? getYearsForModel(selModel) : [], [selModel]);
     const vehicleMatchStr = useMemo(() => buildVehicleMatchStr(selBrand, selModel), [selBrand, selModel]);
@@ -35,7 +37,7 @@ export function InventoryPage({ products, movements, activeShopId, onAdd, onEdit
         let list = shopProducts
             .filter(p => cat === "All" || p.category === cat)
             .filter(p => statusF === "All" || stockStatus(p) === statusF)
-            .filter(p => !search || [p.name, p.sku, p.brand, p.supplier, p.oemNumber].some(s => (s || "").toLowerCase().includes(search.toLowerCase())));
+            .filter(p => !debouncedSearch || [p.name, p.sku, p.brand, p.supplier, p.oemNumber].some(s => (s || "").toLowerCase().includes(debouncedSearch.toLowerCase())));
 
         // Vehicle compatibility filter
         if (vehicleMatchStr) {
@@ -60,7 +62,7 @@ export function InventoryPage({ products, movements, activeShopId, onAdd, onEdit
             if (sortBy === "sell") return b.sellPrice - a.sellPrice;
             return a.name.localeCompare(b.name);
         });
-    }, [shopProducts, cat, statusF, search, sortBy, vehicleMatchStr]);
+    }, [shopProducts, cat, statusF, debouncedSearch, sortBy, vehicleMatchStr]);
 
     // Last 7-day sales count per product
     const sevenDayCutoff = Date.now() - 7 * 86400000;

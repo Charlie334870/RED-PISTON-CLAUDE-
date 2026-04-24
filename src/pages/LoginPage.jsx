@@ -67,13 +67,13 @@ const S = {
   logo: { display: "flex", alignItems: "center", gap: 12, marginBottom: 44 },
   logoMark: {
     width: 48, height: 48, borderRadius: 12,
-    background: "linear-gradient(145deg, #DC2626, #7F1D1D)",
-    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22,
+    background: `linear-gradient(145deg, ${T.amber}, ${T.amberDim})`,
+    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20,
     color: "#fff", fontWeight: 900, flexShrink: 0,
-    boxShadow: "0 4px 16px rgba(220,38,38,0.35)",
+    boxShadow: `0 4px 16px ${T.amberGlow}`,
   },
   logoText: { fontSize: 22, fontWeight: 900, color: T.t1, letterSpacing: "0.06em" },
-  logoSub: { fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", color: "#F87171", marginBottom: 2 },
+  logoSub: { fontSize: 10, fontWeight: 800, letterSpacing: "0.14em", color: T.amber, marginBottom: 2 },
   tagline: { fontSize: 26, fontWeight: 700, color: T.t1, lineHeight: 1.3, marginBottom: 36 },
   featureList: { display: "flex", flexDirection: "column", gap: 18 },
   feature: { display: "flex", gap: 14, alignItems: "flex-start" },
@@ -154,10 +154,10 @@ const S = {
     fontSize: 13, padding: "0 0 20px", display: "flex", alignItems: "center", gap: 6, fontFamily: FONT.ui,
   },
 
-  // OTP boxes (compact — #5)
-  otpRow: { display: "flex", gap: 8, marginBottom: 20, justifyContent: "center", flexWrap: "nowrap" },
+  // OTP boxes (compact — #5 — reduced size for better visual balance)
+  otpRow: { display: "flex", gap: 6, marginBottom: 20, justifyContent: "center", flexWrap: "nowrap" },
   otpBox: {
-    flex: "0 0 38px", width: 38, height: 44, maxWidth: 42, textAlign: "center", fontSize: 18, fontWeight: 700,
+    flex: "0 0 32px", width: 32, height: 38, maxWidth: 36, textAlign: "center", fontSize: 16, fontWeight: 700,
     fontFamily: FONT.mono, background: T.surface, border: `1.5px solid ${T.border}`,
     borderRadius: 8, color: T.t1, outline: "none", transition: "border 0.2s, box-shadow 0.2s",
   },
@@ -967,7 +967,7 @@ export default function LoginPage({ onLogin }) {
         <div className="auth-split-left" style={S.left}>
           <div>
             <div style={S.logo}>
-              <div style={S.logoMark} aria-hidden>⚙</div>
+              <div style={S.logoMark} aria-hidden>RP</div>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
                 <span style={S.logoSub}>AUTO PARTS SUITE</span>
                 <span style={S.logoText}>RED PISTON</span>
